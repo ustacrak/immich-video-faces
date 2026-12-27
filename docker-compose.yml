@@ -1,0 +1,35 @@
+# Scanner that runs inside Immich's own machine-learning image, so it can reuse Immich's face detection code and
+# the buffalo_l models from Immich's model cache. Nothing is downloaded at run time and nothing leaves your machine.
+#   docker compose run --rm scan
+# Configure through .env (see .env.example).
+services:
+  scan:
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v3.2.0}
+    profiles: ["scan"]
+    entrypoint: ["python3", "-m", "immich_video_faces", "scan"]
+    working_dir: /work
+    user: "${PUID:-0}:${PGID:-0}"
+    restart: "no"
+    cpus: ${SCAN_CPUS:-2}
+    mem_limit: ${SCAN_MEMORY:-2g}
+    environment:
+      PYTHONPATH: /work:/usr/src  # /usr/src holds immich_ml inside the image
+      DATA_DIR: /work/data
+      ONE_SHOT: "1"
+      SCAN_INTERVAL: ${SCAN_INTERVAL:-4}
+      MIN_FACE_SCORE: ${MIN_FACE_SCORE:-0.7}
+      MAX_DISTANCE: ${MAX_DISTANCE:-0.5}
+      THREADS: ${THREADS:-2}
+      PAUSE_ABOVE_TEMP_C: ${PAUSE_ABOVE_TEMP_C:-0}
+    volumes:
+      # Host folder that Immich stores originals in, mounted at the path Immich itself sees
+      # (the prefix of "originalPath" in its database, usually /data).
+      - ${LIBRARY_HOST_PATH:?set LIBRARY_HOST_PATH in .env}:${LIBRARY_CONTAINER_PATH:-/data}:ro
+      - model-cache:/cache:ro
+      - ./immich_video_faces:/work/immich_video_faces:ro
+      - ./data:/work/data
+
+volumes:
+  model-cache:
+    external: true
+    name: ${MODEL_CACHE_VOLUME:-immich_model-cache}

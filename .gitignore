@@ -1,0 +1,17 @@
+# Personal / biometric data: never commit
+data/
+.env
+*.key
+immich-api-key
+*.npz
+*.tsv
+report/
+results/
+crops/
+export/
+added.tsv*
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

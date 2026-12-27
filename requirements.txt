@@ -1,0 +1,1 @@
+numpy>=1.23  # only needed on the host for tests; the scan uses the numpy inside the Immich ML image

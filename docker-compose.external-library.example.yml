@@ -1,0 +1,6 @@
+# Optional: if some videos live in an Immich "external library", mount that folder at the same path Immich uses.
+#   docker compose -f docker-compose.yml -f docker-compose.external-library.example.yml run --rm scan
+services:
+  scan:
+    volumes:
+      - /path/on/host/to/external/library:/mnt/external:ro
